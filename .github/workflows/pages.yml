@@ -30,7 +30,8 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html logo.svg _site/
+          cp index.html revendeur.html logo.svg style.css app.js model.js report.js _site/
+          cp -R vendor _site/
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: _site
