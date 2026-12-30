@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashilo · Mes ventes</title><link rel="icon" href="logo.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#101f42;font:15px system-ui;font-variant-numeric:tabular-nums}main,nav{max-width:1060px;margin:auto;padding:0 5%}header,section,article,dialog{background:white;border:1px solid #e3e8f2}nav,.row,label{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{height:74px}strong{display:flex;align-items:center;font-size:26px;letter-spacing:-1px}img{width:53px;margin-left:-10px}small{color:#576984}nav small{background:#fff3c8;color:#785412;padding:7px 12px;border-radius:20px}h1{letter-spacing:-1px;margin:32px 0 18px}button,input{font:inherit;border:1px solid #dae1ee;border-radius:10px;background:white;color:#1748ab;padding:10px;cursor:pointer}button:hover{background:#edf4ff}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,section,dialog{border-radius:20px;padding:22px}article:first-child,.primary,.primary:hover{background:#135efa;color:white;border:0}b{display:block;font-size:clamp(22px,3vw,34px);letter-spacing:-1px;margin-top:8px}section{margin:16px 0}h2{font-size:18px;margin:0 0 10px}.bars{height:180px;display:flex;gap:4%;align-items:end;justify-content:space-around;margin:22px 0 6px;background:repeating-linear-gradient(#edf1f8 0 1px,transparent 1px 25%)}.bars div{text-align:center;width:10%;font-size:12px}.bars i{display:block;background:#9fc4ff;border-radius:8px 8px 0 0;margin:6px auto;width:85%;max-width:64px}.bars div:last-child i{background:#1363ff}.sale{border-top:1px solid #edf1f8;padding:13px 0}.sale span{flex:1}.sale small{display:block;margin-top:4px}.sale em{font-style:normal;font-weight:650;color:#08765c}.sale button{font-size:13px}dialog{width:min(380px,95vw);color:inherit}dialog::backdrop{background:#08183d66}label{margin:16px 0}input{width:115px;color:inherit}footer{margin:18px 0 40px;color:#586987;font-size:13px}
+@media(max-width:620px){.grid{grid-template-columns:1fr 1fr;gap:8px}article:first-child{grid-column:span 2}article:first-child b{font-size:32px}article,section{padding:15px}h1{font-size:23px}.sale{font-size:14px}.bars{gap:1%}nav small{font-size:11px}}
+</style>
+<header><nav><strong><img src="logo.svg" alt="">Dashilo</strong><small>Démo · Données fictives</small></nav></header>
+<main><div class="row"><h1>Mes ventes</h1><button id="reset">↺ Réinitialiser</button></div>
+<div class="grid"><article>Gain après frais<b id="gain"></b></article><article>Chiffre d’affaires<b id="total"></b></article><article>Marge sur ventes<b id="rate"></b></article></div>
+<section><h2>Ventes de la semaine</h2><small>Chiffre d’affaires en euros</small><div class="bars" id="chart"></div></section>
+<section><h2>Mes 7 articles vendus</h2><p>Modifie une vente pour voir son effet sur tes gains.</p><div id="sales"></div></section>
+<footer>Gain = prix de vente − achat − frais saisis, avant impôts et autres charges. Les modifications disparaissent au rechargement.</footer></main>
+<dialog id="edit"><form id="form"><h2 id="item"></h2><label>Vente (€)<input type="number" autofocus></label><label>Achat (€)<input type="number"></label><label>Frais (€)<input type="number"></label><div class="row"><button type="button" onclick="edit.close()">Annuler</button><button class="primary">Enregistrer</button></div></form></dialog>
+<script>
+const initial=[['Veste denim',65,30,5],['Baskets',90,45,6],['Jean brut',40,19,3],['Sac vintage',125,70,7],['Polo',32,12,2],['Sweat',58,25,4],['Blouson',110,55,5]]
+const days='Lun Mar Mer Jeu Ven Sam Dim'.split(' ')
+const euro=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €'
+const inputs=[...document.querySelectorAll('input')]
+for(const input of inputs) Object.assign(input,{min:0,max:99999,required:true,step:0.01})
+let data,selected
+function render(){
+ const revenue=data.reduce((s,r)=>s+r[1],0),profit=data.reduce((s,[n,v,a,f])=>s+v-a-f,0)
+ gain.textContent=euro(profit)
+ total.textContent=euro(revenue)
+ rate.textContent=revenue?(100*profit/revenue).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %':'—'
+ const peak=Math.max(1,...data.map(r=>r[1]))
+ chart.innerHTML=data.map(([n,v],i)=>'<div>'+Number(v.toFixed(2))+'<i style="height:'+120*v/peak+'px"></i>'+days[i]+'</div>').join('')
+ sales.innerHTML=data.map(([n,v,a,f],i)=>'<div class="row sale"><span>'+n+'<small>Vendu '+euro(v)+' · Achat '+euro(a)+' · Frais '+euro(f)+'</small></span><em style="color:'+(v<a+f?'#c83245':'#08765c')+'">'+euro(v-a-f)+'</em><button onclick="openSale('+i+')">Modifier</button></div>').join('')
+}
+function openSale(i){selected=i;item.textContent=data[i][0];inputs.forEach((x,j)=>x.value=data[i][j+1]);edit.showModal()}
+form.onsubmit=e=>{e.preventDefault();data[selected]=[data[selected][0],...inputs.map(x=>+x.value)];edit.close();render()}
+reset.onclick=()=>{data=initial.slice();render()}
+reset.click()
+</script></html>
